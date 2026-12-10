@@ -1,149 +1,135 @@
-# CSE325-Project-Team-9
+# Recipe Manager
 
-## Project: Recipe Manager.
-## Team: Four participants.
+Recipe Manager is a full-stack web application for keeping your personal cookbook and weekly grocery list in one place. You can organize favorite dishes by category, search recipes by ingredients you already have on hand, and turn any recipe into a consolidated shopping list with a single click.
 
-Overview: Help busy families and individuals organize their day better by planning out all of their meals ahead of time and keeping recipes, meals, and meal schedules all in one place. The recipe manager will also help users create a shopping list based on the recipes they have chosen for the week.  
-Our app adds value by automating the recipe building, meal scheduling, and grocery list generating process. As soon as recipes are added to a user’s profile, they are available to be added to a meal schedule which will generate a shopping list.  
-## Scope:  
--	 User Authentication – Users will be able to sign up, log in, and log out securely. 
--	 Recipe Management (CRUD) – Users can create, edit, view, and delete recipes with fields such as title, ingredients, and ## steps. 
--	 Ingredient Management – Each recipe will allow multiple ingredients to be added, each with a name, quantity, and unit. 
--	 Shopping List Generator – The system will automatically create a shopping list that includes ingredients from selected recipes. 
--	 Responsive Design – The web app will be accessible and easy to use on both desktop and mobile devices. 
+Originally started as a collaborative university project ([`Jonathaup/CSE325-Project-Team-9`](https://github.com/Jonathaup/CSE325-Project-Team-9)) built with Blazor Server and local SQLite, this repository re-architects the application into a decoupled **ASP.NET Core 9 REST API**, an **Angular** single-page frontend styled with **Bootstrap 5**, and **TiDB Cloud** (MySQL-compatible) relational persistence.
 
-## App Features:  
--	 Users will be able to sign up, log in, and log out securely. 
--	 Users can create, edit, view, and delete recipes with fields such as title, ingredients, and steps. 
--	 Users can add multiple ingredients, each with a name, quantity, and unit. 
--	 Users can automatically create a shopping list that includes ingredients from selected recipes and edit or remove items from the shopping list manually. 
--	 Users can search ingredients in recipes 
+---
 
- 
-## Technical Considerations: 
--	 Data Storage: Recipes, ingredients, users, shopping list 
--	 User Accounts: Required to save Recipes, ingredients, and create shopping list. 
--	 External Services: We will rely on our own API for pulling recipes saved in the database. Depending on how that goes, we may employ external APIs for additional recipes. 
--	 Device Compatibility: Mobile and Desktop 
--	 Basic Security: Data validation and encryption for storing passwords and sensitive data 
+## What You Can Do
 
-## Project Links: 
--	 Trello: https://trello.com/b/fQXplb2z/project  
+- **Personal Cookbook with Stateless Auth:** Create an account and sign in with JWT-based authentication. Every user manages their own private collection of recipes and grocery items.
+- **Structured Recipes & Dynamic Ingredients:** Store preparation time, cook time, servings, category tags, step-by-step instructions, and measured ingredient lists.
+- **Pantry Search & Category Filtering:** Filter dishes across seeded culinary categories (*Breakfast*, *Lunch*, *Dinner*, *Dessert*, *Snack*, *Beverage*, *Quick & Easy*) or search directly by dish title and ingredient names.
+- **Smart Shopping List Aggregation:** Export all ingredients from a recipe straight to your shopping list. Matching unchecked ingredients with the same unit automatically combine quantities instead of creating duplicates.
 
+---
 
-# 📌 Development Phases (Blazor CRUD Plan)
+## Architecture Overview
 
-## Phase 1 – Setup & Routing
-- Create Blazor Web App project (dotnet new blazorserver -n RecipeManager).
-- Configure routing and layouts (App.razor, MainLayout.razor, NavMenu.razor).
-- Use Blazor routing & layouts module.
+```mermaid
+flowchart LR
+    Browser["Angular SPA (TypeScript + Bootstrap 5)"]
+    API["ASP.NET Core 9 Web API (C# + EF Core)"]
+    TiDB[("TiDB Cloud (MySQL 8.0 TLS)")]
 
-## Phase 2 – Data & EF Core
-- Add ApplicationDbContext.cs with DbSets for Recipe, Ingredient, MealSchedule, ShoppingListItem, ApplicationUser.
-- Configure SQLite (App.db) in Program.cs.
-- Use Interact with data in Blazor apps.
-
-## Phase 3 – Authentication 
-- Integrate ASP.NET Core Identity with ApplicationUser.
-- Build Login.razor, Register.razor, LoginDisplay.razor.
-
-## Phase 4 – CRUD Operations
-- Recipes: RecipeList.razor, RecipeCreate.razor, RecipeEdit.razor, RecipeDetails.razor.
-- Ingredients: Inline editing with IngredientRow.razor.
-- Shopping List: Auto-generate from recipes, editable in ShoppingList.razor.
-- Use Blazor forms & validation module.
-
-## Phase 5 – Components & Interactivity
-- Build reusable components: RecipeCard.razor, ShoppingListItemRow.razor.
-- Add interactivity (checkboxes, dynamic ingredient rows).
-- Use Blazor interactive components and reusable components.
-
-## Phase 6 – Testing & Deployment
-- Unit tests in Tests/RecipeServiceTests.cs and ShoppingListTests.cs.
-- Deploy to Azure or local IIS.
-
-# 🗂️ Trello Assignments (4 Participants)
-
-## Hector Olivares – Authentication   
-Identity setup, Login.razor, Register.razor, LoginDisplay.razor.
-
-## Dylan Stephenson – Data & Services  
-ApplicationDbContext.cs, migrations, RecipeService.cs, ScheduleService.cs, ShoppingListService.cs.
-
-## Jonathan Uribe – Recipes & Ingredients  
-CRUD pages (RecipeList, RecipeCreate, RecipeEdit, RecipeDetails), IngredientRow.razor.
-
-## Participant D – Shopping List & Schedule
-ShoppingList.razor, aggregation logic, ShoppingListItemRow.razor, ScheduleService.cs.
-
-# 📁 Project Folder Structure & Initial Files
-
-
-How to put the following structure in a README file at GitHub
+    Browser -- "JSON over HTTP + JWT Bearer" --> API
+    API -- "Pomelo EF Core MySQL" --> TiDB
 ```
-RecipeManager/
-├── Components/
-│   ├── _Imports.razor
-│   ├── App.razor
-│   ├── Routes.razor
-│   ├── Layout/
-│   │    ├── MainLayout.razor
-│   │    ├── MainLayout.razor.css
-│   │    ├── NavMenu.razor
-│   │    └── NavMenu.razor.css
-│   └── Pages/
-│       ├── Error.razor
-│       ├── Home.razor
-│       ├── Login.razor
-│       ├── Register.razor
-│       └── Recipes
-│           ├── RecipeCreate.razor
-│           ├── RecipeDetails.razor
-│           ├── RecipeEdit.razor
-│           └── RecipeList.razor
-├── Controllers/
-│   └── AuthController.cs
-├── Data/
-│   └── ApplicationDbContext.cs
-├── Models/
-│   ├── Ingredient.cs
-│   ├── Recipe.cs
-│   └── User.cs
-├── Services/
-│   ├── IUserService.cs
-│   ├── RecipeService.cs
-│   └── UserService.cs
-└── wwwroot/
-│  ├── lib/
-│  │  └── bootstrap/
-│  ├── app.css
-│  └── favicon.png
-├─ App.db
-├─ appsettings.Development.json
-├─ appsettings.json
-├─ Program.cs
-├─ RecipeManager.csproj
-└─ RecipeManager.sln
+
+- **Frontend (`frontend/`):** Standalone Angular components, reactive forms (`FormArray` for dynamic ingredient rows), typed service contracts, a functional `HttpInterceptor` that attaches Bearer tokens, and route guards for protected views.
+- **Backend (`backend/`):** Clean controller → service → EF Core `DbContext` layers with dedicated request/response DTOs, PBKDF2 password hashing (`PasswordHasher<User>`), CORS policy for the SPA, and interactive Swagger/OpenAPI documentation.
+- **Database (`TiDB Cloud` / MySQL):** Code-first Entity Framework Core migrations targeting TiDB's MySQL 8.0 compatibility layer (`utf8mb4`, TLS connectivity, and automatic retry on transient failures), plus a zero-config local SQLite fallback so you can run the app offline right after cloning.
+
+---
+
+## Repository Layout
+
+```text
+recipe-manager/
+├── backend/                          # ASP.NET Core 9 Web API
+│   ├── Controllers/                  # REST controllers (Auth, Categories, Recipes, ShoppingList)
+│   ├── Data/                         # ApplicationDbContext & MySQL EF Core Migrations
+│   ├── DTOs/                         # External API request/response contracts
+│   ├── Models/                       # Domain entities (User, Category, Recipe, Ingredient, ShoppingListItem)
+│   ├── Services/                     # Auth/JWT, Recipe CRUD & search, Shopping List aggregation
+│   └── Program.cs                    # Service registration, JWT auth, CORS, Swagger, DB startup
+├── frontend/                         # Angular SPA (TypeScript + Bootstrap 5 + Bootstrap Icons)
+│   ├── src/app/
+│   │   ├── components/               # Responsive top navigation bar
+│   │   ├── guards/                   # Authenticated & guest route guards
+│   │   ├── interceptors/             # JWT Bearer HTTP interceptor
+│   │   ├── models/                   # TypeScript interfaces aligned with backend DTOs
+│   │   ├── pages/                    # Home, Login, Register, Cookbook, Recipe Detail/Form, Shopping List
+│   │   └── services/                 # HttpClient wrappers & reactive state
+│   └── angular.json
+├── Dockerfile                        # Multi-stage container build for the Web API
+└── RecipeManager.sln                 # .NET solution file
 ```
-## Technology Stack
-- **Frontend**: Blazor WebAssembly
-- **Backend**: ASP.NET Core
-- **Database**: SQLite with Entity Framework Core
-- **Authentication**: ASP.NET Core Identity
-- **Testing**: xUnit or MSTest
 
-## Getting Started
+---
 
-1. Clone the repository
-2. Restore NuGet packages
-3. Run database migrations
-4. Build and run the application
+## Getting Started Locally
 
-For detailed setup instructions, see the [Installation Guide](docs/installation.md).
+### Prerequisites
 
-## Team Members
-- Dylan Stephenson
-- Hector Olivares
-- Malcolm Nigel Nkomo
-- Jonathan Uribe
-- Carly Rodfort Tesnor
+- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [Node.js 20+](https://nodejs.org/) and `npm`
+- *(Optional for cloud persistence)* A free **TiDB Cloud Serverless** cluster
+
+### 1. Start the Backend API
+
+Out of the box, `appsettings.Development.json` uses a local SQLite database (`recipe_manager_dev.db`) so you can boot and test the entire stack immediately without configuring cloud credentials first:
+
+```bash
+cd backend
+dotnet restore
+dotnet run
+```
+
+The API listens on `http://localhost:5000`, with interactive Swagger documentation available at `http://localhost:5000/swagger` and a health check at `http://localhost:5000/api/health`.
+
+### 2. Connect to TiDB Cloud (MySQL)
+
+When you're ready to connect to your **TiDB Cloud** cluster, store the connection string and a strong JWT signing key outside source control using .NET User Secrets (or environment variables):
+
+```bash
+cd backend
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=<cluster-host>.tidbcloud.com;Port=4000;Database=recipe_manager;Uid=<tidb-user>;Pwd=<tidb-password>;SslMode=VerifyFull;"
+dotnet user-secrets set "Jwt:Key" "<your-random-32-plus-character-signing-secret>"
+```
+
+When `DefaultConnection` points to a MySQL/TiDB host (`Server=...`), the API automatically switches to `Pomelo.EntityFrameworkCore.MySql` and applies the EF Core migrations in `backend/Data/Migrations` on startup (creating all tables and seeding the default categories).
+
+You can also apply or inspect migrations manually with the EF Core CLI:
+
+```bash
+cd backend
+dotnet ef database update
+```
+
+### 3. Start the Angular Frontend
+
+In a second terminal, install the frontend dependencies and launch the Angular development server:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Open `http://localhost:4200` in your browser, create an account, and start adding recipes.
+
+---
+
+## REST API Summary
+
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Returns API status and active database provider |
+| `POST` | `/api/auth/register` | Public | Registers a new user and returns a signed JWT |
+| `POST` | `/api/auth/login` | Public | Authenticates credentials and returns a signed JWT |
+| `GET` | `/api/auth/me` | Bearer | Returns the current authenticated user's profile |
+| `GET` | `/api/categories` | Public / Bearer | Lists culinary categories (with user recipe counts when signed in) |
+| `GET` | `/api/recipes` | Bearer | Lists the user's recipes (`?search=` and `?categoryId=` supported) |
+| `GET` | `/api/recipes/{id}` | Bearer | Fetches full recipe details and ingredients |
+| `POST` | `/api/recipes` | Bearer | Creates a new recipe with nested ingredients |
+| `PUT` | `/api/recipes/{id}` | Bearer | Updates a recipe and its ingredient list |
+| `DELETE` | `/api/recipes/{id}` | Bearer | Deletes a recipe and cascades its ingredients |
+| `GET` | `/api/shopping-list` | Bearer | Lists the user's grocery items (unchecked items first) |
+| `POST` | `/api/shopping-list` | Bearer | Adds a manual grocery item (merges matching unchecked items) |
+| `POST` | `/api/shopping-list/from-recipe/{recipeId}` | Bearer | Exports & aggregates all ingredients from a recipe |
+| `PATCH` | `/api/shopping-list/{id}/toggle` | Bearer | Toggles an item's checked/completed state |
+| `PUT` | `/api/shopping-list/{id}` | Bearer | Updates an item's name, quantity, unit, or checked status |
+| `DELETE` | `/api/shopping-list/{id}` | Bearer | Removes a single shopping list item |
+| `DELETE` | `/api/shopping-list/checked` | Bearer | Clears all checked-off items from the shopping list |
