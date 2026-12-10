@@ -1,0 +1,9 @@
+@baseUrl = http://localhost:5000/api
+
+### Health Check
+GET {{baseUrl}}/health
+Accept: application/json
+
+### List Culinary Categories
+GET {{baseUrl}}/categories
+Accept: application/json

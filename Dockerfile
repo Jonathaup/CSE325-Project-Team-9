@@ -1,34 +1,19 @@
-# --- Base image ---
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
-WORKDIR /app
-EXPOSE 8080
-
-# Important: create the data folder for the mounted disk
-RUN mkdir -p /app/data
-
-# --- Build image ---
+# --- Build stage ---
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
-# Copy source
-COPY . .
+COPY ["backend/RecipeManager.Api.csproj", "backend/"]
+RUN dotnet restore "backend/RecipeManager.Api.csproj"
 
-# Restore + Build
-RUN dotnet restore "RecipeManager/RecipeManager.csproj"
-RUN dotnet build "RecipeManager/RecipeManager.csproj" -c Release -o /app/build
+COPY ["backend/", "backend/"]
+RUN dotnet publish "backend/RecipeManager.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
-# --- Publish image ---
-FROM build AS publish
-RUN dotnet publish "RecipeManager/RecipeManager.csproj" -c Release -o /app/publish
-
-# --- Final container ---
-FROM base AS final
+# --- Runtime stage ---
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
+EXPOSE 8080
 
-# Copy the published output
-COPY --from=publish /app/publish .
+ENV ASPNETCORE_URLS=http://+:8080
+COPY --from=build /app/publish .
 
-# DO NOT copy App.db → it must live only in /app/data (mounted disk)
-# Render will attach the disk on top of this folder
-
-ENTRYPOINT ["dotnet", "RecipeManager.dll"]
+ENTRYPOINT ["dotnet", "RecipeManager.Api.dll"]
