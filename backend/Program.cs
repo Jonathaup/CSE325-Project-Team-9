@@ -8,6 +8,13 @@ using RecipeManager.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Honor dynamic PORT injected by cloud platforms such as Render
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 // ==========================================
 // 1. Controllers & OpenAPI / Swagger
 // ==========================================
@@ -47,14 +54,45 @@ builder.Services.AddSwaggerGen(options =>
 // ==========================================
 // 2. CORS Configuration for Angular SPA
 // ==========================================
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? new[] { "http://localhost:4200" };
+var configuredOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? Array.Empty<string>();
+
+var envOriginsRaw = builder.Configuration["CORS_ALLOWED_ORIGINS"]
+    ?? builder.Configuration["FRONTEND_URL"]
+    ?? string.Empty;
+
+var envOrigins = envOriginsRaw
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+var allowedOrigins = configuredOrigins
+    .Concat(envOrigins)
+    .Select(o => o.Trim().TrimEnd('/'))
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularClient", policy =>
     {
-        policy.WithOrigins(allowedOrigins)
+        policy.SetIsOriginAllowed(origin =>
+            {
+                var normalizedOrigin = origin.Trim().TrimEnd('/');
+                if (allowedOrigins.Contains(normalizedOrigin, StringComparer.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                if (builder.Environment.IsDevelopment()
+                    && Uri.TryCreate(normalizedOrigin, UriKind.Absolute, out var uri)
+                    && (uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+                        || uri.Host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase)))
+                {
+                    return true;
+                }
+
+                return false;
+            })
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -161,12 +199,20 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "Recipe Manager API v1");
 });
 
+var webRootPath = app.Environment.WebRootPath
+    ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+var hasBundledSpa = File.Exists(Path.Combine(webRootPath, "index.html"));
+
+if (hasBundledSpa)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
+
 app.UseCors("AngularClient");
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 
 app.MapGet("/api/health", () => Results.Ok(new
 {
@@ -176,5 +222,19 @@ app.MapGet("/api/health", () => Results.Ok(new
 })).AllowAnonymous();
 
 app.MapControllers();
+
+if (hasBundledSpa)
+{
+    // Return JSON 404 for unknown /api/* endpoints instead of falling back to index.html
+    app.Map("/api/{**slug}", () => Results.NotFound(new { message = "API endpoint not found." }))
+        .ExcludeFromDescription();
+
+    // Serve Angular index.html for all client-side SPA routes (/login, /recipes, /shopping-list, etc.)
+    app.MapFallbackToFile("index.html");
+}
+else
+{
+    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+}
 
 app.Run();
