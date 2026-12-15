@@ -1,8 +1,10 @@
 # Recipe Manager
 
+**Live App:** [https://recipe-manager-coug.onrender.com/](https://recipe-manager-coug.onrender.com/) • **API Docs (Swagger):** [https://recipe-manager-coug.onrender.com/swagger](https://recipe-manager-coug.onrender.com/swagger)
+
 Recipe Manager is a full-stack web application for organizing personal recipes and turning meal plans into a consolidated grocery list.
 
-Originally started as a collaborative university project ([`Jonathaup/CSE325-Project-Team-9`](https://github.com/Jonathaup/CSE325-Project-Team-9)), this fork refactors the application into a decoupled **ASP.NET Core Web API**, an **Angular** single-page frontend, and a **MySQL** (TiDB Cloud) database.
+Originally started as a collaborative university project ([`Jonathaup/CSE325-Project-Team-9`](https://github.com/Jonathaup/CSE325-Project-Team-9)), this fork refactors the application into a decoupled **ASP.NET Core Web API**, an **Angular** single-page frontend, and a **MySQL** (TiDB Cloud) database deployed on **Render**.
 
 ## Features
 
@@ -15,33 +17,39 @@ Originally started as a collaborative university project ([`Jonathaup/CSE325-Pro
 
 - **Backend:** ASP.NET Core 9 Web API (C#), Entity Framework Core, JWT Bearer Auth, Swagger / OpenAPI
 - **Frontend:** Angular, TypeScript, Reactive Forms, Bootstrap 5 & Bootstrap Icons
-- **Database:** MySQL (TiDB Cloud) with local SQLite support for offline development
+- **Database:** MySQL (TiDB Cloud)
+- **Containerization & QA:** Multi-stage Docker build (Render), Jasmine & Karma unit testing
 
 ## Project Structure
 
 ```text
 recipe-manager/
-├── backend/            # ASP.NET Core Web API
-├── frontend/           # Angular SPA
-├── Dockerfile          # Multi-stage full-stack container build (Angular + API)
-└── RecipeManager.sln   # .NET solution
+├── backend/                          # ASP.NET Core 9 Web API (C#)
+│   ├── Controllers/                  # REST endpoints (Auth, Categories, Recipes, ShoppingList)
+│   ├── Data/                         # EF Core DbContext, category seeding, & MySQL migrations
+│   ├── DTOs/                         # Request & response API contracts
+│   ├── Models/                       # Domain entities (User, Category, Recipe, Ingredient, ShoppingListItem)
+│   ├── Services/                     # Auth/JWT, Recipe CRUD & search, Shopping List aggregation
+│   ├── Program.cs                    # DI, JWT auth, CORS, SPA static/fallback routing, Swagger
+│   └── RecipeManager.Api.csproj
+├── docs/
+│   └── UNIT_TESTS.md                 # Detailed breakdown of all 14 Jasmine unit test specs
+├── frontend/                         # Angular SPA (TypeScript & Bootstrap 5)
+│   ├── scripts/                      # Build-time environment helper
+│   ├── src/app/
+│   │   ├── components/               # Responsive navigation bar
+│   │   ├── guards/                   # Route guards (+ *.spec.ts unit tests)
+│   │   ├── interceptors/             # JWT Bearer HTTP interceptor
+│   │   ├── models/                   # TypeScript interfaces matching backend DTOs
+│   │   ├── pages/                    # Home, Login, Register, Cookbook, Recipe Detail/Form, Shopping List
+│   │   └── services/                 # API client services & reactive signals (+ *.spec.ts unit tests)
+│   ├── angular.json
+│   └── karma.conf.js                 # Karma & headless Chrome test configuration
+├── Dockerfile                        # 3-stage unified build (Node/Angular + .NET SDK + ASP.NET Runtime)
+└── RecipeManager.sln                 # .NET solution
 ```
 
-## Running Locally
+## Testing
 
-**Prerequisites:** [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) and [Node.js 20+](https://nodejs.org/).
+Run the Angular unit test suite (**Jasmine & Karma** — see [`docs/UNIT_TESTS.md`](docs/UNIT_TESTS.md) for a spec-by-spec breakdown of all 14 unit tests):
 
-1. **Start the API** (`http://localhost:5000` • Swagger at `/swagger`):
-   ```bash
-   cd backend
-   dotnet restore
-   dotnet run
-   ```
-   *(Uses a local SQLite database by default in development, or connects to MySQL / TiDB Cloud when `ConnectionStrings:DefaultConnection` is configured via User Secrets or environment variables.)*
-
-2. **Start the Frontend** (`http://localhost:4200`):
-   ```bash
-   cd frontend
-   npm install
-   npm start
-   ```
