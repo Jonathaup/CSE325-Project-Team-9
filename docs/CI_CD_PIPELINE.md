@@ -49,17 +49,17 @@ flowchart LR
 ---
 
 ### Job 2 — `frontend-qa` (Jasmine/Karma Unit Tests & Production Bundle)
-**Definition:** [`.github/workflows/ci.yml#L59-L88`](../.github/workflows/ci.yml#L59-L88)
+**Definition:** [`.github/workflows/ci.yml#L59-L85`](../.github/workflows/ci.yml#L59-L85)
 
-1. **Runtime & Cache:** Provisions `Node.js 22.14.0` (matching [`frontend/.node-version`](../frontend/.node-version)) with `npm` lockfile caching on [`frontend/package-lock.json`](../frontend/package-lock.json).
-2. **Headless Browser Provisioning:** Uses `browser-actions/setup-chrome@v1` and binds `CHROME_BIN` so Karma launches deterministically on Linux runners.
+1. **Runtime & Cache:** Provisions `Node.js 22.14.0` (matching [`frontend/.node-version`](../frontend/.node-version)) via `actions/setup-node@v7` with `npm` lockfile caching on [`frontend/package-lock.json`](../frontend/package-lock.json).
+2. **Pre-installed Headless Browser:** Resolves the runner's built-in `google-chrome` binary (`CHROME_BIN`) without external Node 20 third-party actions.
 3. **Unit QA (`npm run test:ci`):** Executes all **14 Jasmine specifications** (documented in [`docs/UNIT_TESTS.md`](UNIT_TESTS.md)) inside `ChromeHeadlessCI` (`--no-sandbox`, `--disable-gpu`, `--disable-dev-shm-usage` in [`frontend/karma.conf.js#L26-L31`](../frontend/karma.conf.js#L26-L31)).
 4. **Production Bundle Verification (`npm run build`):** Runs [`frontend/scripts/set-env.mjs`](../frontend/scripts/set-env.mjs) and `ng build` to validate TypeScript strict templates, CSS asset bundling, and bundle size budgets in [`frontend/angular.json#L65-L76`](../frontend/angular.json#L65-L76).
 
 ---
 
 ### Job 3 — `docker-build` (Unified Multi-Stage Image & Container Check)
-**Definition:** [`.github/workflows/ci.yml#L90-L129`](../.github/workflows/ci.yml#L90-L129) • **Gated by:** `needs: [backend-build, frontend-qa]`
+**Definition:** [`.github/workflows/ci.yml#L87-L123`](../.github/workflows/ci.yml#L87-L123) • **Gated by:** `needs: [backend-build, frontend-qa]`
 
 Validates the exact [`Dockerfile`](../Dockerfile) deployed to Render before any PR merges to `main`:
 
