@@ -1,5 +1,7 @@
 # Recipe Manager
 
+[![CI Pipeline](https://github.com/hectapia/recipe-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/hectapia/recipe-manager/actions/workflows/ci.yml)
+
 **Live App:** [https://recipe-manager-coug.onrender.com/](https://recipe-manager-coug.onrender.com/) • **API Docs (Swagger):** [https://recipe-manager-coug.onrender.com/swagger](https://recipe-manager-coug.onrender.com/swagger)
 
 Recipe Manager is a full-stack web application for organizing personal recipes and turning meal plans into a consolidated grocery list.
@@ -18,12 +20,15 @@ Originally started as a collaborative university project ([`Jonathaup/CSE325-Pro
 - **Backend:** ASP.NET Core 9 Web API (C#), Entity Framework Core, JWT Bearer Auth, Swagger / OpenAPI
 - **Frontend:** Angular, TypeScript, Reactive Forms, Bootstrap 5 & Bootstrap Icons
 - **Database:** MySQL (TiDB Cloud)
-- **Containerization & QA:** Multi-stage Docker build (Render), Jasmine & Karma unit testing
+- **Containerization, CI/CD & QA:** Multi-stage Docker build, GitHub Actions CI → Render CD, Jasmine & Karma unit testing
 
 ## Project Structure
 
 ```text
 recipe-manager/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                    # GitHub Actions CI (.NET build, Karma tests, Docker check)
 ├── backend/                          # ASP.NET Core 9 Web API (C#)
 │   ├── Controllers/                  # REST endpoints (Auth, Categories, Recipes, ShoppingList)
 │   ├── Data/                         # EF Core DbContext, category seeding, & MySQL migrations
@@ -33,6 +38,7 @@ recipe-manager/
 │   ├── Program.cs                    # DI, JWT auth, CORS, SPA static/fallback routing, Swagger
 │   └── RecipeManager.Api.csproj
 ├── docs/
+│   ├── CI_CD_PIPELINE.md             # GitHub Actions CI & Render CD pipeline architecture
 │   └── UNIT_TESTS.md                 # Detailed breakdown of all 14 Jasmine unit test specs
 ├── frontend/                         # Angular SPA (TypeScript & Bootstrap 5)
 │   ├── scripts/                      # Build-time environment helper
@@ -49,7 +55,8 @@ recipe-manager/
 └── RecipeManager.sln                 # .NET solution
 ```
 
-## Testing
+## Testing & CI/CD
 
-Run the Angular unit test suite (**Jasmine & Karma** — see [`docs/UNIT_TESTS.md`](docs/UNIT_TESTS.md) for a spec-by-spec breakdown of all 14 unit tests):
+- **Unit Tests (Jasmine & Karma):** See [`docs/UNIT_TESTS.md`](docs/UNIT_TESTS.md) for a spec-by-spec breakdown with Mermaid flows and code references (`npm test` / `npm run test:ci` inside `frontend/`).
+- **CI/CD Pipeline (GitHub Actions & Render):** Every push and Pull Request runs automated `.NET 9` API builds, headless Karma unit tests, and 3-stage Docker container checks before deploying to Render — see [`docs/CI_CD_PIPELINE.md`](docs/CI_CD_PIPELINE.md).
 
