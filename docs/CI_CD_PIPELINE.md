@@ -11,7 +11,7 @@ Every push or Pull Request targeting `main` triggers [`.github/workflows/ci.yml`
 ```mermaid
 flowchart LR
     Branch["Feature Branch (hot-*)"] --> PR["GitHub Pull Request"]
-    PR --> Backend["Job 1: backend-build (.NET 9 + API Smoke)"]
+    PR --> Backend["Job 1: backend-build (.NET 9 + 10 xUnit Specs + API Smoke)"]
     PR --> Frontend["Job 2: frontend-qa (14 Karma Specs + ng build)"]
     Backend --> Docker["Job 3: docker-build (3-Stage Image + Container Check)"]
     Frontend --> Docker
@@ -37,12 +37,13 @@ flowchart LR
 
 ## CI Jobs Breakdown
 
-### Job 1 — `backend-build` (ASP.NET Core 9 API Build & Smoke Check)
-**Definition:** [`.github/workflows/ci.yml#L18-L57`](../.github/workflows/ci.yml#L18-L57)
+### Job 1 — `backend-build` (ASP.NET Core 9 API Build, xUnit & Smoke Check)
+**Definition:** [`.github/workflows/ci.yml#L18-L60`](../.github/workflows/ci.yml#L18-L60)
 
-1. **SDK & Dependency Restore:** Provisions `.NET 9.0.x` and restores NuGet packages for [`backend/RecipeManager.Api.csproj`](../backend/RecipeManager.Api.csproj).
+1. **SDK & Dependency Restore:** Provisions `.NET 9.0.x` and restores NuGet packages across [`RecipeManager.sln`](../RecipeManager.sln) (`backend/` and `backend.tests/`).
 2. **Release Compilation:** Builds [`RecipeManager.sln`](../RecipeManager.sln) in `Release` mode (`--no-restore`) to catch C# compile errors, nullable reference warnings, and DTO/Entity contract mismatches.
-3. **Ephemeral Runtime Smoke Test:** Boots the compiled `RecipeManager.Api.dll` against a temporary SQLite database (`/tmp/ci_smoke.db` via the provider switch in [`Program.cs#L95-L119`](../backend/Program.cs#L95-L119)) and verifies:
+3. **Domain Unit QA (`dotnet test`):** Executes all **10 `xUnit` backend domain tests** in [`backend.tests/`](../backend.tests) (documented in [`docs/BACKEND_TESTS.md`](BACKEND_TESTS.md)).
+4. **Ephemeral Runtime Smoke Test:** Boots the compiled `RecipeManager.Api.dll` against a temporary SQLite database (`/tmp/ci_smoke.db` via the provider switch in [`Program.cs#L95-L119`](../backend/Program.cs#L95-L119)) and verifies:
    - `GET /api/health` responds `200 OK`.
    - `GET /api/categories` returns the deterministic EF Core seed data (`Breakfast`, `Lunch`, `Dinner`, etc. from [`ApplicationDbContext.cs#L29-L41`](../backend/Data/ApplicationDbContext.cs#L29-L41)).
 

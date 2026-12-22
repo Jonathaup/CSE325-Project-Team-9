@@ -18,6 +18,7 @@ TestResults/
 appsettings.Local.json
 .env
 .env.*
+!.env.example
 
 # Node / Angular
 node_modules/
