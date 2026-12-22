@@ -20,7 +20,7 @@ Originally started as a collaborative university project ([`Jonathaup/CSE325-Pro
 - **Backend:** ASP.NET Core 9 Web API (C#), Entity Framework Core, JWT Bearer Auth, Swagger / OpenAPI
 - **Frontend:** Angular, TypeScript, Reactive Forms, Bootstrap 5 & Bootstrap Icons
 - **Database:** MySQL (TiDB Cloud)
-- **Containerization, CI/CD & QA:** Multi-stage Docker build, GitHub Actions CI → Render CD, Jasmine & Karma unit testing
+- **Containerization, CI/CD & QA:** Multi-stage Docker build, GitHub Actions CI → Render CD, Jasmine & Karma unit tests, Selenium IDE E2E regression suite
 
 ## Project Structure
 
@@ -39,6 +39,7 @@ recipe-manager/
 │   └── RecipeManager.Api.csproj
 ├── docs/
 │   ├── CI_CD_PIPELINE.md             # GitHub Actions CI & Render CD pipeline architecture
+│   ├── E2E_SELENIUM_TESTS.md         # Selenium IDE E2E regression journeys & DOM locators
 │   └── UNIT_TESTS.md                 # Detailed breakdown of all 14 Jasmine unit test specs
 ├── frontend/                         # Angular SPA (TypeScript & Bootstrap 5)
 │   ├── scripts/                      # Build-time environment helper
@@ -51,6 +52,9 @@ recipe-manager/
 │   │   └── services/                 # API client services & reactive signals (+ *.spec.ts unit tests)
 │   ├── angular.json
 │   └── karma.conf.js                 # Karma & headless Chrome test configuration
+├── qa/
+│   └── selenium/
+│       └── recipe-manager.side       # Selenium IDE E2E browser regression suite (TC-01 to TC-04)
 ├── Dockerfile                        # 3-stage unified build (Node/Angular + .NET SDK + ASP.NET Runtime)
 └── RecipeManager.sln                 # .NET solution
 ```
@@ -58,5 +62,6 @@ recipe-manager/
 ## Testing & CI/CD
 
 - **Unit Tests (Jasmine & Karma):** See [`docs/UNIT_TESTS.md`](docs/UNIT_TESTS.md) for a spec-by-spec breakdown with Mermaid flows and code references (`npm test` / `npm run test:ci` inside `frontend/`).
+- **E2E Browser Regression (Selenium IDE):** Open [`qa/selenium/recipe-manager.side`](qa/selenium/recipe-manager.side) in Selenium IDE to run the 4 full-stack user journeys against Render or localhost — see [`docs/E2E_SELENIUM_TESTS.md`](docs/E2E_SELENIUM_TESTS.md).
 - **CI/CD Pipeline (GitHub Actions & Render):** Every push and Pull Request runs automated `.NET 9` API builds, headless Karma unit tests, and 3-stage Docker container checks before deploying to Render — see [`docs/CI_CD_PIPELINE.md`](docs/CI_CD_PIPELINE.md).
 
