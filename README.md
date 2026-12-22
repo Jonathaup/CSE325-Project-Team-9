@@ -38,8 +38,10 @@ recipe-manager/
 │   ├── Program.cs                    # DI, JWT auth, CORS, SPA static/fallback routing, Swagger
 │   └── RecipeManager.Api.csproj
 ├── docs/
+│   ├── ARCHITECTURE.md               # Layered system diagram, relational ERD, & ADRs
 │   ├── CI_CD_PIPELINE.md             # GitHub Actions CI & Render CD pipeline architecture
 │   ├── E2E_SELENIUM_TESTS.md         # Selenium IDE E2E regression journeys & DOM locators
+│   ├── REQUIREMENTS.md               # Personas, User Stories (US-01..04), & NFR targets
 │   └── UNIT_TESTS.md                 # Detailed breakdown of all 14 Jasmine unit test specs
 ├── frontend/                         # Angular SPA (TypeScript & Bootstrap 5)
 │   ├── scripts/                      # Build-time environment helper
@@ -58,6 +60,11 @@ recipe-manager/
 ├── Dockerfile                        # 3-stage unified build (Node/Angular + .NET SDK + ASP.NET Runtime)
 └── RecipeManager.sln                 # .NET solution
 ```
+
+## Architecture & Requirements
+
+- **Requirements & Scope:** Personas, functional user stories (`US-01`–`US-04`) mapped to unit/E2E verification specs, and non-functional targets — see [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md).
+- **System Architecture, ERD & ADRs:** Three-tier runtime diagram, normalized MySQL/TiDB relational `erDiagram`, and key Architecture Decision Records (`ADR-001`–`ADR-003`) — see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Testing & CI/CD
 
