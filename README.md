@@ -1,8 +1,14 @@
 # Recipe Manager
 
 [![CI Pipeline](https://github.com/hectapia/recipe-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/hectapia/recipe-manager/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/hectapia/recipe-manager)](https://github.com/hectapia/recipe-manager/releases)
 
 **Live App:** [https://recipe-manager-coug.onrender.com/](https://recipe-manager-coug.onrender.com/) • **API Docs (Swagger):** [https://recipe-manager-coug.onrender.com/swagger](https://recipe-manager-coug.onrender.com/swagger)
+
+| Phase 1: Requirements | Phase 2: Architecture | Phase 3: Standards | Phase 4: QA & Tests | Phase 5: CI/CD | Phase 6: Release |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| [Requirements](docs/REQUIREMENTS.md) | [Architecture & ERD](docs/ARCHITECTURE.md) | Strict Types · [MIT](LICENSE) | [10 xUnit](docs/BACKEND_TESTS.md) · [14 Karma](docs/UNIT_TESTS.md) · [4 E2E](docs/E2E_SELENIUM_TESTS.md) | [GitHub Actions & Render](docs/CI_CD_PIPELINE.md) | [v1.0.0](CHANGELOG.md) |
 
 Recipe Manager is a full-stack web application for organizing personal recipes and turning meal plans into a consolidated grocery list.
 
@@ -60,6 +66,7 @@ recipe-manager/
 │   └── selenium/
 │       └── recipe-manager.side       # Selenium IDE E2E browser regression suite (TC-01 to TC-04)
 ├── .env.example                      # Sanitized environment configuration template
+├── CHANGELOG.md                      # Semantic Versioning release history (v1.0.0)
 ├── Dockerfile                        # 3-stage unified build (Node/Angular + .NET SDK + ASP.NET Runtime)
 ├── LICENSE                           # MIT open-source license
 └── RecipeManager.sln                 # .NET solution (API + xUnit test project)
