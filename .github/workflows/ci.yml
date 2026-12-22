@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   backend-build:
-    name: Backend API (.NET 9 Build & Smoke Check)
+    name: Backend API (.NET 9 Build, xUnit & Smoke Check)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -28,10 +28,13 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Restore NuGet dependencies
-        run: dotnet restore backend/RecipeManager.Api.csproj
+        run: dotnet restore RecipeManager.sln
 
       - name: Build solution (Release)
         run: dotnet build RecipeManager.sln -c Release --no-restore
+
+      - name: Run xUnit backend domain tests (10 specs)
+        run: dotnet test backend.tests/RecipeManager.Api.Tests.csproj -c Release --no-build --verbosity normal
 
       - name: Run API health & seeded categories smoke check
         env:

@@ -20,7 +20,7 @@ Originally started as a collaborative university project ([`Jonathaup/CSE325-Pro
 - **Backend:** ASP.NET Core 9 Web API (C#), Entity Framework Core, JWT Bearer Auth, Swagger / OpenAPI
 - **Frontend:** Angular, TypeScript, Reactive Forms, Bootstrap 5 & Bootstrap Icons
 - **Database:** MySQL (TiDB Cloud)
-- **Containerization, CI/CD & QA:** Multi-stage Docker build, GitHub Actions CI → Render CD, Jasmine & Karma unit tests, Selenium IDE E2E regression suite
+- **Containerization, CI/CD & QA:** Multi-stage Docker build, GitHub Actions CI → Render CD, xUnit (.NET) & Jasmine/Karma (Angular) unit tests, Selenium IDE E2E suite
 
 ## Project Structure
 
@@ -37,8 +37,10 @@ recipe-manager/
 │   ├── Services/                     # Auth/JWT, Recipe CRUD & search, Shopping List aggregation
 │   ├── Program.cs                    # DI, JWT auth, CORS, SPA static/fallback routing, Swagger
 │   └── RecipeManager.Api.csproj
+├── backend.tests/                    # xUnit domain tests (Auth, Recipe, & ShoppingList services)
 ├── docs/
 │   ├── ARCHITECTURE.md               # Layered system diagram, relational ERD, & ADRs
+│   ├── BACKEND_TESTS.md              # Breakdown of all 10 C# xUnit backend domain tests
 │   ├── CI_CD_PIPELINE.md             # GitHub Actions CI & Render CD pipeline architecture
 │   ├── E2E_SELENIUM_TESTS.md         # Selenium IDE E2E regression journeys & DOM locators
 │   ├── REQUIREMENTS.md               # Personas, User Stories (US-01..04), & NFR targets
@@ -57,8 +59,10 @@ recipe-manager/
 ├── qa/
 │   └── selenium/
 │       └── recipe-manager.side       # Selenium IDE E2E browser regression suite (TC-01 to TC-04)
+├── .env.example                      # Sanitized environment configuration template
 ├── Dockerfile                        # 3-stage unified build (Node/Angular + .NET SDK + ASP.NET Runtime)
-└── RecipeManager.sln                 # .NET solution
+├── LICENSE                           # MIT open-source license
+└── RecipeManager.sln                 # .NET solution (API + xUnit test project)
 ```
 
 ## Architecture & Requirements
@@ -68,7 +72,8 @@ recipe-manager/
 
 ## Testing & CI/CD
 
-- **Unit Tests (Jasmine & Karma):** See [`docs/UNIT_TESTS.md`](docs/UNIT_TESTS.md) for a spec-by-spec breakdown with Mermaid flows and code references (`npm test` / `npm run test:ci` inside `frontend/`).
+- **Backend Unit Tests (.NET 9 & xUnit):** 10 domain specs verifying PBKDF2/JWT auth, per-user recipe isolation, ingredient search, and shopping list quantity merging (`dotnet test`) — see [`docs/BACKEND_TESTS.md`](docs/BACKEND_TESTS.md).
+- **Frontend Unit Tests (Jasmine & Karma):** 14 specs with Mermaid flows and code references (`npm test` / `npm run test:ci` inside `frontend/`) — see [`docs/UNIT_TESTS.md`](docs/UNIT_TESTS.md).
 - **E2E Browser Regression (Selenium IDE):** Open [`qa/selenium/recipe-manager.side`](qa/selenium/recipe-manager.side) in Selenium IDE to run the 4 full-stack user journeys against Render or localhost — see [`docs/E2E_SELENIUM_TESTS.md`](docs/E2E_SELENIUM_TESTS.md).
-- **CI/CD Pipeline (GitHub Actions & Render):** Every push and Pull Request runs automated `.NET 9` API builds, headless Karma unit tests, and 3-stage Docker container checks before deploying to Render — see [`docs/CI_CD_PIPELINE.md`](docs/CI_CD_PIPELINE.md).
+- **CI/CD Pipeline (GitHub Actions & Render):** Every push and Pull Request runs automated `.NET 9` API builds + xUnit tests, headless Karma unit tests, and 3-stage Docker container checks before deploying to Render — see [`docs/CI_CD_PIPELINE.md`](docs/CI_CD_PIPELINE.md).
 
