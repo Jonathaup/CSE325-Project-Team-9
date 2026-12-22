@@ -1,0 +1,685 @@
+{
+  "id": "9f4b3c10-7e2a-4d89-9a15-6c8e0f123400",
+  "version": "2.0",
+  "name": "Recipe Manager — E2E Regression Suite",
+  "url": "https://recipe-manager-coug.onrender.com",
+  "tests": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "TC-01 Auth Registration & Guarded Session",
+      "commands": [
+        {
+          "id": "10000000-0000-4000-8000-000000000101",
+          "comment": "Open landing page and wake Render container if idle",
+          "command": "open",
+          "target": "/",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000102",
+          "comment": "Set consistent desktop viewport",
+          "command": "setWindowSize",
+          "target": "1280x900",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000103",
+          "comment": "Clear any prior JWT session and generate unique timestamped test email",
+          "command": "executeScript",
+          "target": "localStorage.clear(); return 'qa.e2e.' + Date.now() + '@example.com';",
+          "targets": [],
+          "value": "qaEmail"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000104",
+          "comment": "Verify authGuard blocks unauthenticated access to /recipes and redirects to /login",
+          "command": "open",
+          "target": "/recipes",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000105",
+          "comment": "Wait for Login heading after authGuard redirect",
+          "command": "waitForElementVisible",
+          "target": "css=h2.fw-bold",
+          "targets": [],
+          "value": "30000"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000106",
+          "comment": "Confirm redirect landed on Sign In view",
+          "command": "assertText",
+          "target": "css=h2.fw-bold",
+          "targets": [],
+          "value": "Welcome Back"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000107",
+          "comment": "Open registration view",
+          "command": "open",
+          "target": "/register",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000108",
+          "comment": "Wait for registration form",
+          "command": "waitForElementVisible",
+          "target": "id=displayName",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000109",
+          "comment": "Enter chef display name",
+          "command": "type",
+          "target": "id=displayName",
+          "targets": [
+            ["id=displayName", "id"],
+            ["css=#displayName", "css:finder"]
+          ],
+          "value": "QA Chef Selenium"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000110",
+          "comment": "Enter unique generated email",
+          "command": "type",
+          "target": "id=email",
+          "targets": [
+            ["id=email", "id"],
+            ["css=#email", "css:finder"]
+          ],
+          "value": "${qaEmail}"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000111",
+          "comment": "Enter valid password (>= 6 characters)",
+          "command": "type",
+          "target": "id=password",
+          "targets": [
+            ["id=password", "id"],
+            ["css=#password", "css:finder"]
+          ],
+          "value": "SeleniumQA2026!"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000112",
+          "comment": "Submit registration form (POST /api/auth/register)",
+          "command": "click",
+          "target": "css=button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000113",
+          "comment": "Wait for authenticated redirect to /recipes cookbook",
+          "command": "waitForElementVisible",
+          "target": "css=h1.h2",
+          "targets": [],
+          "value": "30000"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000114",
+          "comment": "Assert My Cookbook heading is rendered",
+          "command": "assertText",
+          "target": "css=h1.h2",
+          "targets": [],
+          "value": "My Cookbook"
+        },
+        {
+          "id": "10000000-0000-4000-8000-000000000115",
+          "comment": "Assert Navbar displays authenticated user's DisplayName signal",
+          "command": "assertElementPresent",
+          "target": "xpath=//nav//span[contains(., 'QA Chef Selenium')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "TC-02 Recipe CRUD & Dynamic Ingredients",
+      "commands": [
+        {
+          "id": "20000000-0000-4000-8000-000000000201",
+          "comment": "Open Create New Recipe form",
+          "command": "open",
+          "target": "/recipes/new",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000202",
+          "comment": "Wait for title control and seeded Dinner category option from GET /api/categories",
+          "command": "waitForElementPresent",
+          "target": "xpath=//select[@id='categoryId']/option[normalize-space()='Dinner']",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000203",
+          "comment": "Populate recipe title",
+          "command": "type",
+          "target": "id=title",
+          "targets": [],
+          "value": "Selenium Garlic Herb Salmon"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000204",
+          "comment": "Select Dinner category",
+          "command": "select",
+          "target": "id=categoryId",
+          "targets": [],
+          "value": "label=Dinner"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000205",
+          "comment": "Populate short description",
+          "command": "type",
+          "target": "id=description",
+          "targets": [],
+          "value": "Automated E2E sheet-pan salmon dinner"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000206",
+          "comment": "Set prep time minutes",
+          "command": "type",
+          "target": "id=prepTimeMinutes",
+          "targets": [],
+          "value": "10"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000207",
+          "comment": "Set cook time minutes",
+          "command": "type",
+          "target": "id=cookTimeMinutes",
+          "targets": [],
+          "value": "15"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000208",
+          "comment": "Set initial servings to 4",
+          "command": "type",
+          "target": "id=servings",
+          "targets": [],
+          "value": "4"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000209",
+          "comment": "Fill Ingredient Row 0: Name",
+          "command": "type",
+          "target": "css=[formGroupName=\"0\"] input[formControlName=\"name\"]",
+          "targets": [],
+          "value": "Salmon fillets"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000210",
+          "comment": "Fill Ingredient Row 0: Quantity",
+          "command": "type",
+          "target": "css=[formGroupName=\"0\"] input[formControlName=\"quantity\"]",
+          "targets": [],
+          "value": "4"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000211",
+          "comment": "Fill Ingredient Row 0: Unit",
+          "command": "type",
+          "target": "css=[formGroupName=\"0\"] input[formControlName=\"unit\"]",
+          "targets": [],
+          "value": "pcs"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000212",
+          "comment": "Append dynamic FormArray Ingredient Row 1",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Add Ingredient')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000213",
+          "comment": "Wait for Ingredient Row 1 to mount",
+          "command": "waitForElementVisible",
+          "target": "css=[formGroupName=\"1\"] input[formControlName=\"name\"]",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000214",
+          "comment": "Fill Ingredient Row 1: Name",
+          "command": "type",
+          "target": "css=[formGroupName=\"1\"] input[formControlName=\"name\"]",
+          "targets": [],
+          "value": "Fresh garlic"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000215",
+          "comment": "Fill Ingredient Row 1: Quantity",
+          "command": "type",
+          "target": "css=[formGroupName=\"1\"] input[formControlName=\"quantity\"]",
+          "targets": [],
+          "value": "3"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000216",
+          "comment": "Fill Ingredient Row 1: Unit",
+          "command": "type",
+          "target": "css=[formGroupName=\"1\"] input[formControlName=\"unit\"]",
+          "targets": [],
+          "value": "cloves"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000217",
+          "comment": "Enter step-by-step cooking instructions",
+          "command": "type",
+          "target": "id=steps",
+          "targets": [],
+          "value": "1. Preheat oven to 200C. 2. Brush salmon with minced garlic and olive oil. 3. Roast for 15 minutes."
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000218",
+          "comment": "Submit form (POST /api/recipes)",
+          "command": "click",
+          "target": "css=button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000219",
+          "comment": "Wait for redirect to Recipe Detail page (/recipes/:id)",
+          "command": "waitForElementVisible",
+          "target": "css=.card-header h1.h2",
+          "targets": [],
+          "value": "20000"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000220",
+          "comment": "Assert recipe title rendered on detail header",
+          "command": "assertText",
+          "target": "css=.card-header h1.h2",
+          "targets": [],
+          "value": "Selenium Garlic Herb Salmon"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000221",
+          "comment": "Assert dynamic second ingredient persisted to TiDB Cloud",
+          "command": "assertElementPresent",
+          "target": "xpath=//li[contains(., 'Fresh garlic') and contains(., '3 cloves')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000222",
+          "comment": "Open Edit Recipe view (/recipes/:id/edit)",
+          "command": "click",
+          "target": "xpath=//a[contains(., 'Edit')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000223",
+          "comment": "Wait for existing recipe fields to hydrate",
+          "command": "waitForElementVisible",
+          "target": "id=servings",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000224",
+          "comment": "Update servings from 4 to 6",
+          "command": "type",
+          "target": "id=servings",
+          "targets": [],
+          "value": "6"
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000225",
+          "comment": "Save updated recipe (PUT /api/recipes/:id)",
+          "command": "click",
+          "target": "css=button[type=\"submit\"]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "20000000-0000-4000-8000-000000000226",
+          "comment": "Verify updated servings (6) on Recipe Detail stats strip",
+          "command": "waitForElementVisible",
+          "target": "xpath=//div[text()='Servings']/following-sibling::div[contains(., '6')]",
+          "targets": [],
+          "value": "20000"
+        }
+      ]
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "name": "TC-03 Pantry Search & Category Filter",
+      "commands": [
+        {
+          "id": "30000000-0000-4000-8000-000000000301",
+          "comment": "Navigate to My Cookbook (/recipes)",
+          "command": "open",
+          "target": "/recipes",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000302",
+          "comment": "Wait for search input and category filter pills",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[contains(., 'Dinner')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000303",
+          "comment": "Filter cookbook by Dinner category pill (?categoryId=3)",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Dinner')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000304",
+          "comment": "Assert Dinner recipe card remains visible",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h5[contains(., 'Selenium Garlic Herb Salmon')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000305",
+          "comment": "Search by pantry ingredient keyword 'garlic'",
+          "command": "type",
+          "target": "name=searchQuery",
+          "targets": [],
+          "value": "garlic"
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000306",
+          "comment": "Execute search (?search=garlic&categoryId=3)",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Search']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000307",
+          "comment": "Assert recipe matching child ingredient 'Fresh garlic' appears",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h5[contains(., 'Selenium Garlic Herb Salmon')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000308",
+          "comment": "Search for a non-existent ingredient to trigger empty state",
+          "command": "type",
+          "target": "name=searchQuery",
+          "targets": [],
+          "value": "nonexistent-truffle-xyz"
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000309",
+          "comment": "Submit non-matching search",
+          "command": "click",
+          "target": "xpath=//button[normalize-space()='Search']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000310",
+          "comment": "Wait for 'No recipes found' empty state card",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h4[contains(., 'No recipes found')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000311",
+          "comment": "Click Reset Filters to clear search query and category filter",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Reset Filters')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "30000000-0000-4000-8000-000000000312",
+          "comment": "Verify recipe card returns after filter reset",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h5[contains(., 'Selenium Garlic Herb Salmon')]",
+          "targets": [],
+          "value": "15000"
+        }
+      ]
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000004",
+      "name": "TC-04 Smart Shopping List Aggregation & Teardown",
+      "commands": [
+        {
+          "id": "40000000-0000-4000-8000-000000000401",
+          "comment": "Open My Cookbook (/recipes)",
+          "command": "open",
+          "target": "/recipes",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000402",
+          "comment": "Wait for recipe card View Recipe action",
+          "command": "waitForElementVisible",
+          "target": "xpath=//a[contains(., 'View Recipe')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000403",
+          "comment": "Open Recipe Detail page",
+          "command": "click",
+          "target": "xpath=//a[contains(., 'View Recipe')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000404",
+          "comment": "Wait for Add to Shopping List button",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[contains(., 'Add to Shopping List')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000405",
+          "comment": "Export #1: Send ingredients (4 pcs Salmon, 3 cloves Fresh garlic) to Shopping List",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Add to Shopping List')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000406",
+          "comment": "Wait for confirmation banner",
+          "command": "waitForElementVisible",
+          "target": "css=.alert-success",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000407",
+          "comment": "Export #2: Send same recipe again to verify automatic quantity aggregation",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Add to Shopping List')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000408",
+          "comment": "Allow second aggregation POST to settle",
+          "command": "pause",
+          "target": "1500",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000409",
+          "comment": "Navigate to Shopping List (/shopping-list)",
+          "command": "open",
+          "target": "/shopping-list",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000410",
+          "comment": "Wait for shopping list rows to render",
+          "command": "waitForElementVisible",
+          "target": "css=li.item-row",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000411",
+          "comment": "Assert Fresh garlic merged to 6 cloves (3 + 3)",
+          "command": "assertElementPresent",
+          "target": "xpath=//li[contains(., 'Fresh garlic') and contains(., '6 cloves')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000412",
+          "comment": "Assert Salmon fillets merged to 8 pcs (4 + 4)",
+          "command": "assertElementPresent",
+          "target": "xpath=//li[contains(., 'Salmon fillets') and contains(., '8 pcs')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000413",
+          "comment": "Toggle Fresh garlic checkbox (PATCH /api/shopping-list/:id/toggle)",
+          "command": "click",
+          "target": "xpath=//li[contains(., 'Fresh garlic')]//input[@type='checkbox']",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000414",
+          "comment": "Wait for Clear Checked (1) button to appear",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[contains(., 'Clear Checked (1)')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000415",
+          "comment": "Bulk delete checked items (DELETE /api/shopping-list/checked)",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Clear Checked (1)')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000416",
+          "comment": "Verify Fresh garlic row was removed while unchecked Salmon fillets remains",
+          "command": "waitForElementNotPresent",
+          "target": "xpath=//li[contains(., 'Fresh garlic')]",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000417",
+          "comment": "Teardown: Return to cookbook to delete E2E test recipe",
+          "command": "open",
+          "target": "/recipes",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000418",
+          "comment": "Open recipe detail for deletion",
+          "command": "waitForElementVisible",
+          "target": "xpath=//a[contains(., 'View Recipe')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000419",
+          "comment": "Click View Recipe",
+          "command": "click",
+          "target": "xpath=//a[contains(., 'View Recipe')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000420",
+          "comment": "Wait for trash delete trigger button",
+          "command": "waitForElementVisible",
+          "target": "css=button.btn-outline-danger",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000421",
+          "comment": "Trigger inline deletion confirmation",
+          "command": "click",
+          "target": "css=button.btn-outline-danger",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000422",
+          "comment": "Wait for confirmation button",
+          "command": "waitForElementVisible",
+          "target": "xpath=//button[contains(., 'Yes, Delete Recipe')]",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000423",
+          "comment": "Confirm permanent recipe deletion (DELETE /api/recipes/:id)",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Yes, Delete Recipe')]",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000424",
+          "comment": "Verify redirect back to empty cookbook",
+          "command": "waitForElementVisible",
+          "target": "xpath=//h4[contains(., 'No recipes found')]",
+          "targets": [],
+          "value": "15000"
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000425",
+          "comment": "Log out cleanly at end of E2E suite",
+          "command": "click",
+          "target": "xpath=//button[contains(., 'Log Out')]",
+          "targets": [],
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "50000000-0000-4000-8000-000000000005",
+      "name": "Full E2E Regression Suite",
+      "persistSession": true,
+      "parallel": false,
+      "timeout": 600,
+      "tests": [
+        "10000000-0000-4000-8000-000000000001",
+        "20000000-0000-4000-8000-000000000002",
+        "30000000-0000-4000-8000-000000000003",
+        "40000000-0000-4000-8000-000000000004"
+      ]
+    }
+  ],
+  "urls": [
+    "https://recipe-manager-coug.onrender.com",
+    "http://localhost:4200"
+  ],
+  "plugins": []
+}
